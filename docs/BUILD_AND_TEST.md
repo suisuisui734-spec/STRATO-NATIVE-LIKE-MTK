@@ -7,7 +7,7 @@ The repository pins upstream Strato as a submodule at `vendor/strato`. No modifi
 ## 1. Initialize source
 
 ```bash
-git clone --recurse-submodules https://github.com/suisuisui-spec/STRATO-NATIVE-LIKE-MTK.git
+git clone --recurse-submodules https://github.com/suisuisui734-spec/STRATO-NATIVE-LIKE-MTK.git
 cd STRATO-NATIVE-LIKE-MTK
 git submodule status
 ```
