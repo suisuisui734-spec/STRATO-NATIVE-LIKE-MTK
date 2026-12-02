@@ -34,6 +34,7 @@ See:
 - [Architecture audit plan](docs/ARCHITECTURE_AUDIT.md)
 - [Pinned source audit (2026-12-03)](docs/SOURCE_AUDIT_2026-12-03.md)
 - [NCE / ARM64 CPU audit (2026-12-03)](docs/NCE_ARM64_AUDIT_2026-12-03.md)
+- [ARM64 CPU features and compiler flags audit (2026-12-03)](docs/ARM64_CPU_FEATURES_AND_FLAGS_AUDIT_2026-12-03.md)
 - [Build and test plan](docs/BUILD_AND_TEST.md)
 - [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md)
 
