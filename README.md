@@ -32,6 +32,7 @@ The exact GPU model, Vulkan API version, supported extensions, memory budget, an
 
 See:
 - [Architecture audit plan](docs/ARCHITECTURE_AUDIT.md)
+- [Pinned source audit (2026-12-03)](docs/SOURCE_AUDIT_2026-12-03.md)
 - [Build and test plan](docs/BUILD_AND_TEST.md)
 - [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md)
 
@@ -40,7 +41,7 @@ See:
 Clone this repository and its pinned upstream source:
 
 ```bash
-git clone --recurse-submodules https://github.com/suisuisui-spec/STRATO-NATIVE-LIKE-MTK.git
+git clone --recurse-submodules https://github.com/suisuisui734-spec/STRATO-NATIVE-LIKE-MTK.git
 cd STRATO-NATIVE-LIKE-MTK
 git submodule status
 ```
