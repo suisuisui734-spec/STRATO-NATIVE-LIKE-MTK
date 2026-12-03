@@ -6,8 +6,13 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/android-build.yml"
-      - ".gitmodules"
-      - "vendor/strato"
+      - "app/**"
+      - "gradle/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradlew.bat"
 
 permissions:
   contents: read
@@ -18,15 +23,14 @@ concurrency:
 
 jobs:
   build:
-    name: Build Strato ARM64 APK
+    name: Build Strato Native-Like MTK ARM64 APK
     runs-on: ubuntu-22.04
     timeout-minutes: 120
 
     steps:
-      - name: Checkout project and pinned Strato source
+      - name: Checkout imported project source
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
       - name: Set up Java 17
@@ -35,7 +39,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-          cache-dependency-path: vendor/strato/**/*.gradle*
+          cache-dependency-path: "**/*.gradle*"
 
       - name: Install pinned Android build tools
         env:
@@ -47,11 +51,10 @@ jobs:
           test -d "$ANDROID_HOME"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -perm -u+x -print -quit 2>/dev/null || true)"
           if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager tidak ditemukan; isi direktori cmdline-tools:"
+            echo "sdkmanager not found"
             ls -la "$ANDROID_HOME/cmdline-tools" || true
             exit 1
           fi
-          echo "Menggunakan: $SDKMANAGER"
           "$SDKMANAGER" --licenses < <(yes)
           "$SDKMANAGER" --install \
             "platform-tools" \
@@ -60,27 +63,25 @@ jobs:
             "ndk;26.1.10909125" \
             "cmake;3.22.1"
 
-      - name: Verify pinned source checkout
-        working-directory: vendor/strato
+      - name: Verify imported Strato source
         run: |
+          set -euo pipefail
           test -f settings.gradle
           test -f gradlew
           test -f app/build.gradle
-          git rev-parse HEAD
-          git submodule status --recursive
+          test -f LICENSE-STRATO-GPL-3.0.md
+          test ! -e vendor/strato
+          chmod +x gradlew
 
       - name: Build mainline release APK
-        working-directory: vendor/strato
         env:
           JAVA_TOOL_OPTIONS: -Xmx5g
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleMainlineRelease
+        run: ./gradlew --no-daemon --stacktrace :app:assembleMainlineRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: strato-native-like-mtk-arm64-apk
-          path: vendor/strato/app/build/outputs/apk/mainline/release/*.apk
+          path: app/build/outputs/apk/mainline/release/*.apk
           if-no-files-found: error
           retention-days: 14
