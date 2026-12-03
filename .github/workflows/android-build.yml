@@ -1,0 +1,76 @@
+name: Android ARM64 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-build.yml"
+      - ".gitmodules"
+      - "vendor/strato"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Strato ARM64 APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout project and pinned Strato source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: vendor/strato/**/*.gradle*
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;26.1.10909125" \
+            "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Verify pinned source checkout
+        working-directory: vendor/strato
+        run: |
+          test -f settings.gradle
+          test -f gradlew
+          test -f app/build.gradle
+          git rev-parse HEAD
+          git submodule status --recursive
+
+      - name: Build mainline release APK
+        working-directory: vendor/strato
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx5g
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleMainlineRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: strato-native-like-mtk-arm64-apk
+          path: vendor/strato/app/build/outputs/apk/mainline/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
