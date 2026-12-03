@@ -1,69 +1,43 @@
-# STRATO Native-Like MTK
+# STRATO NATIVE-LIKE MTK
 
-An experimental Android Nintendo Switch-emulation research fork focused on evaluating performance, compatibility, and sustained frame pacing on MediaTek devices with Mali GPUs.
+An independent Android Nintendo Switch emulator project based on the pinned Strato source, with a dedicated identity and a MediaTek/Mali-focused engineering target.
 
-> **Status: foundation / audit stage.** This repository is not yet a modified or build-verified APK. The upstream Strato source is pinned as a Git submodule; no performance improvement is claimed until it is measured on-device.
+## Project identity
 
-## Upstream source
+- Project: **STRATO NATIVE-LIKE MTK**
+- Android application branding and package identity are maintained by this repository.
+- Target for initial compatibility work: Infinix Hot 50 4G / MediaTek Helio G100 / Mali GPU.
+- Primary codebase: Strato only. Other emulator projects are not merged into this source tree.
 
-- Upstream project: [strato-emu/strato](https://github.com/strato-emu/strato)
-- Imported as: `vendor/strato` Git submodule
-- Pinned upstream revision: `ae1566a48285816a87e81d4aeb40bd2f4e56e60b` (28 April 2024)
-- Upstream describes Strato as an experimental ARMv8 Android emulator, a continuation of Skyline. Its shader compiler is a fork of yuzu's shader compiler with Strato-specific changes.
-- The upstream project is licensed under GPL-3.0-or-later. See `vendor/strato/LICENSE.md` after initializing the submodule.
+## Source provenance
 
-The source is kept as a submodule rather than copied or mixed with unrelated emulator forks. This preserves upstream history and makes the exact baseline explicit.
+The source-import workflow places the pinned Strato source and its initialized dependency submodules directly in the root of branch `main`; it does not leave Strato as `vendor/strato` or as a Git submodule.
 
-## Target
+- Upstream: https://github.com/strato-emu/strato
+- Imported revision: `ae1566a48285816a87e81d4aeb40bd2f4e56e60b`
+- Upstream license: GPL-3.0-or-later; see [LICENSE-STRATO-GPL-3.0.md](LICENSE-STRATO-GPL-3.0.md).
+- Upstream build instructions: [UPSTREAM-BUILDING.md](UPSTREAM-BUILDING.md).
 
-Initial device target: **Infinix Hot 50 4G / MediaTek Helio G100 / Mali GPU**.
+The import retains upstream source notices and licenses. Project-specific changes must remain distinguishable from upstream code.
 
-The exact GPU model, Vulkan API version, supported extensions, memory budget, and driver behavior must be read from the actual device at runtime. Do not assume Adreno-only paths or force unsupported Vulkan features.
+## Build
 
-## Engineering priorities
+The Android ARM64 build workflow compiles from the repository root using Java 17, Android SDK 34, NDK 26.1.10909125, and CMake 3.22.1.
 
-1. Reproducible baseline build and startup test.
-2. Device capability detection and Vulkan/Mali compatibility audit.
-3. CPU execution backend audit (do not assume a particular JIT implementation before inspecting source).
-4. GPU command submission, synchronization, and shader pipeline profiling.
-5. Memory allocation and cache-budget profiling.
-6. Frame-time consistency and thermal-sustained testing.
-7. Small, isolated patches with before/after benchmarks.
+Run the **Import Strato source into main** workflow from GitHub Actions to refresh the pinned upstream source. A successful import pushes the source into `main`, which triggers the Android APK build workflow.
 
-See:
-- [Architecture audit plan](docs/ARCHITECTURE_AUDIT.md)
-- [Pinned source audit (2026-12-03)](docs/SOURCE_AUDIT_2026-12-03.md)
-- [NCE / ARM64 CPU audit (2026-12-03)](docs/NCE_ARM64_AUDIT_2026-12-03.md)
-- [ARM64 CPU features and compiler flags audit (2026-12-03)](docs/ARM64_CPU_FEATURES_AND_FLAGS_AUDIT_2026-12-03.md)
-- [Build and test plan](docs/BUILD_AND_TEST.md)
-- [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md)
+## Engineering direction
 
-## Clone
+1. Preserve a reproducible upstream baseline and build.
+2. Establish app name, launcher icon, package identity, and in-app branding for this project.
+3. Detect actual device CPU and Vulkan capabilities at runtime.
+4. Profile Mali/Vulkan compatibility, shader compilation, memory behavior, and frame pacing.
+5. Make isolated MediaTek-specific changes only when source inspection and device measurements justify them.
 
-Clone this repository and its pinned upstream source:
+No performance gain or target-device compatibility is claimed without real-device testing.
 
-```bash
-git clone --recurse-submodules https://github.com/suisuisui734-spec/STRATO-NATIVE-LIKE-MTK.git
-cd STRATO-NATIVE-LIKE-MTK
-git submodule status
-```
+## Legal and safety notes
 
-If already cloned without submodules:
+Do not include copyrighted game files, firmware, or keys. Users must provide legally obtained files themselves. Preserve GPL source-distribution obligations for covered code.
 
-```bash
-git submodule update --init --recursive
-```
-
-Follow the upstream [BUILDING.md](https://github.com/strato-emu/strato/blob/master/BUILDING.md) for its original build requirements. The Android project has not yet been adapted or validated for the target device.
-
-## Project rules
-
-- Keep Strato as the only code base; Skyline is historical reference material and Lemon is a benchmark comparator, not code to merge wholesale.
-- Preserve upstream copyright notices, license files, and required source-distribution obligations.
-- Do not bundle copyrighted game files, firmware, or keys. Users must supply legally obtained material themselves.
-- Never advertise a patch as faster until repeatable device measurements support the claim.
-- Prefer correctness and compatibility over unsafe clock forcing or unsupported driver workarounds.
-
-## Disclaimer
-
-Nintendo Switch is a trademark of Nintendo Co., Ltd. This is an independent community research project and is not affiliated with or endorsed by Nintendo.
+Nintendo Switch is a trademark of Nintendo Co., Ltd. This independent project is not affiliated with or endorsed by Nintendo.
