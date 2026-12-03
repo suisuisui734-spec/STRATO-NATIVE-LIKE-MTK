@@ -2,6 +2,9 @@ name: Android ARM64 APK
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Import Strato source into main"]
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -39,7 +42,10 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-          cache-dependency-path: "**/*.gradle*"
+          cache-dependency-path: |
+            **/*.gradle
+            **/*.gradle.kts
+            gradle/wrapper/gradle-wrapper.properties
 
       - name: Install pinned Android build tools
         env:
