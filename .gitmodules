@@ -1,3 +1,0 @@
-[submodule "vendor/strato"]
-	path = vendor/strato
-	url = https://github.com/strato-emu/strato.git
