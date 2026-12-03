@@ -1,0 +1,74 @@
+name: Import Strato source into main
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-strato-source.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-strato-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Vendor pinned Strato source into main
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Clone pinned Strato source with all dependencies
+        env:
+          STRATO_REVISION: ae1566a48285816a87e81d4aeb40bd2f4e56e60b
+        run: |
+          set -euo pipefail
+          git clone --recurse-submodules https://github.com/strato-emu/strato.git /tmp/strato-upstream
+          git -C /tmp/strato-upstream checkout "$STRATO_REVISION"
+          git -C /tmp/strato-upstream submodule sync --recursive
+          git -C /tmp/strato-upstream submodule update --init --recursive
+          test "$(git -C /tmp/strato-upstream rev-parse HEAD)" = "$STRATO_REVISION"
+          test -f /tmp/strato-upstream/settings.gradle
+          test -f /tmp/strato-upstream/gradlew
+          test -f /tmp/strato-upstream/app/build.gradle
+          git -C /tmp/strato-upstream submodule status --recursive
+
+      - name: Import source into repository root
+        run: |
+          set -euo pipefail
+          rm -rf vendor/strato
+          rmdir vendor 2>/dev/null || true
+          rm -f .gitmodules
+          rsync -a --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='.gitmodules' --exclude='LICENSE.md' /tmp/strato-upstream/ ./
+          cp /tmp/strato-upstream/LICENSE.md LICENSE-STRATO-GPL-3.0.md
+          cp /tmp/strato-upstream/BUILDING.md UPSTREAM-BUILDING.md
+          test -f settings.gradle
+          test -f gradlew
+          test -f app/build.gradle
+          test -d app/libraries
+          if [ -e vendor/strato ]; then
+            echo "Old submodule path still exists"
+            exit 1
+          fi
+
+      - name: Commit imported source to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 0
+          fi
+          git commit -m "Import pinned Strato source into main [source-import]"
+          git push origin HEAD:main
